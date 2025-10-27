@@ -2,12 +2,14 @@
 # This file configures multiple LLM providers for the AlpacaTradingAgent system
 
 # Default provider to use when not specified
-default_provider: "chutes"
+# NOTE: Change to "chutes" if you have Chutes.ai configured with CHUTES_API_KEY
+default_provider: "openai"
 
 # Default models for different thinking types
+# NOTE: You can change these to Chutes models like "chutes:model-id" if available
 default_models:
-  quick_think: "chutes:meituan-longcat/LongCat-Flash-Chat-FP8"
-  deep_think: "chutes:deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+  quick_think: "openai:gpt-4o-mini"
+  deep_think: "openai:o3-mini"
 
 # Provider configurations
 providers:

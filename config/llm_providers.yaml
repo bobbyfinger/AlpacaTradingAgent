@@ -1,0 +1,78 @@
+# LLM Providers Configuration
+# This file configures multiple LLM providers for the AlpacaTradingAgent system
+
+# Default provider to use when not specified
+default_provider: "chutes"
+
+# Default models for different thinking types
+default_models:
+  quick_think: "chutes:meituan-longcat/LongCat-Flash-Chat-FP8"
+  deep_think: "chutes:deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+
+# Provider configurations
+providers:
+  # OpenAI Configuration
+  openai:
+    # API key - can be set via OPENAI_API_KEY environment variable
+    api_key: "${OPENAI_API_KEY}"
+    # Optional custom base URL - can be set via OPENAI_BASE_URL environment variable
+    base_url: "${OPENAI_BASE_URL}"
+    # Available models (auto-discovered from API)
+    models:
+      quick_think:
+        - "gpt-5-nano"      # Ultra-efficient model for lightweight tasks
+        - "gpt-5-mini"       # Streamlined model balancing speed and capability
+        - "gpt-4.1"          # Proven flagship model for complex operations
+        - "gpt-4.1-mini"      # Compact variant with strong performance
+        - "gpt-4.1-nano"      # Minimalist model for basic automation
+        - "gpt-4o"            # Versatile model for general-purpose reasoning
+        - "gpt-4o-mini"        # Optimized for speed and efficiency
+      deep_think:
+        - "gpt-5"             # Next-gen flagship model for high-complexity tasks
+        - "gpt-5-mini"          # Streamlined model balancing speed and capability
+        - "gpt-5-nano"          # Ultra-efficient model for lightweight deep thinking
+        - "gpt-4.1"             # Proven flagship model for complex operations
+        - "gpt-4.1-mini"         # Compact variant with strong performance
+        - "gpt-4.1-nano"         # Minimalist model for basic deep thinking
+        - "gpt-4o"               # Versatile model for general-purpose reasoning
+        - "gpt-4o-mini"           # Optimized for speed and efficiency
+        - "o3-mini"              # Compact reasoning model for complex analysis
+        - "o3"                   # Advanced reasoning model for deep analysis
+        - "o1"                   # Original reasoning model for complex tasks
+
+  # Chutes.ai Configuration
+  chutes:
+    # API key - can be set via CHUTES_API_KEY environment variable
+    api_key: "${CHUTES_API_KEY}"
+    # Base URL - can be set via CHUTES_BASE_URL environment variable
+    base_url: "${CHUTES_BASE_URL:-https://llm.chutes.ai}"
+    # Available models
+    models:
+      quick_think:
+        - "zai-org/GLM-4.5-Air"
+        - "meituan-longcat/LongCat-Flash-Chat-FP8"
+      deep_think:
+        - "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+
+# Fallback providers to try if primary provider fails
+fallback_providers:
+  - "openai"
+
+# Global settings
+retry_attempts: 3
+timeout: 60
+
+# Performance monitoring
+monitoring:
+  track_costs: true
+  track_tokens: true
+  log_requests: false
+
+# Advanced settings
+advanced:
+  # Enable provider switching during runtime
+  allow_runtime_switching: true
+  # Cache provider instances for performance
+  cache_providers: true
+  # Validate provider configurations on startup
+  validate_on_startup: true

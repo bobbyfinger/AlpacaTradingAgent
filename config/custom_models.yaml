@@ -1,0 +1,110 @@
+# DEPRECATED: Custom LLM Models Configuration - Use llm_providers.yaml instead
+# 
+# This file is kept for backward compatibility but is no longer the primary configuration.
+# All LLM provider and model configurations are now consolidated in:
+#   → config/llm_providers.yaml (PRIMARY SOURCE OF TRUTH)
+#
+# If you need to override specific settings, you can still use this file and it will
+# be merged with llm_providers.yaml at runtime. However, for new configurations,
+# directly edit llm_providers.yaml.
+#
+# Configuration personnalisée pour modèles LLM spécifiques via Chutes.ai
+# Custom LLM Models Configuration - Chutes.ai Provider (LEGACY)
+
+providers:
+  # Configuration pour Chutes.ai (plateforme serverless multi-modèles)
+  chutes:
+    name: "Chutes"
+    description: "Chutes.ai - Plateforme serverless de compute pour modèles LLM"
+    base_url: "https://llm.chutes.ai"
+    api_key_env: "CHUTES_API_KEY"
+    auth_type: "bearer"  # Chutes utilise Bearer token
+    headers:
+      Authorization: "Bearer ${CHUTES_API_KEY}"
+      Content-Type: "application/json"
+    
+    models:
+      quick_think:
+        - model_id: "zai-org/GLM-4.5-Air"
+          display_name: "GLM-4.5-Air (Quick)"
+          description: "GLM-4.5-Air - Modèle chinois haute performance pour tâches rapides"
+          max_tokens: 4096
+          temperature: 0.7
+          top_p: 0.9
+          context_length: 8192
+          
+        - model_id: "meituan-longcat/LongCat-Flash-Chat-FP8"
+          display_name: "LongCat-Flash-FP8 (Quick)"
+          description: "LongCat Flash Chat FP8 - Ultra-rapide pour réponses instantanées"
+          max_tokens: 2048
+          temperature: 0.8
+          top_p: 0.95
+          context_length: 4096
+          
+      deep_think:
+        - model_id: "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+          display_name: "DeepSeek-R1-Qwen3-8B (Deep)"
+          description: "DeepSeek R1 0528 Qwen3 8B - Raisonnement complexe avancé"
+          max_tokens: 8192
+          temperature: 0.3
+          top_p: 0.7
+          context_length: 32768
+          # DeepSeek R1 est optimisé pour le raisonnement mathématique et codage
+
+# Configuration par défaut
+default_configuration:
+  quick_think_provider: "chutes"
+  quick_think_model: "meituan-longcat/LongCat-Flash-Chat-FP8"  # Plus rapide et fonctionnel
+  deep_think_provider: "chutes"
+  deep_think_model: "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"  # Meilleur pour raisonnement complexe
+
+# Mapping des modèles pour le système
+model_mappings:
+  # Quick Think Models
+  quick_think:
+    "zai-org/GLM-4.5-Air": "chutes"
+    "meituan-longcat/LongCat-Flash-Chat-FP8": "chutes"
+    "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B": "chutes"
+  
+  # Deep Think Models
+  deep_think:
+    "zai-org/GLM-4.5-Air": "chutes"
+    "meituan-longcat/LongCat-Flash-Chat-FP8": "chutes"
+    "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B": "chutes"
+
+# Variables d'environnement requises
+required_env_vars:
+  - "CHUTES_API_KEY"
+
+# Configuration de performance
+performance_settings:
+  timeout_seconds: 60  # Chutes peut avoir des temps de réponse plus longs
+  max_retries: 3
+  retry_delay: 2.0
+  cache_ttl: 600  # 10 minutes pour les modèles serverless
+  
+# Configuration de sécurité
+security_settings:
+  mask_api_keys: true
+  validate_ssl: true
+  log_requests: false
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 120  # Chutes permet plus de requêtes
+
+# Configuration spécifique Chutes
+chutes_config:
+  # Endpoint pour les invocations de modèles
+  invoke_endpoint: "/invocations"
+  
+  # Support du streaming
+  streaming_support: true
+  
+  # Support des tokens personnalisés
+  custom_tokens: true
+  
+  # Configuration GPU si applicable
+  gpu_optimization:
+    enabled: true
+    memory_fraction: 0.95
+    max_batch_size: 8

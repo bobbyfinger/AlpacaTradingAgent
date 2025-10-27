@@ -3,8 +3,57 @@ webui/components/config_panel.py - Configuration panel for the web UI.
 """
 
 import dash_bootstrap_components as dbc
-from dash import html
+from dash import html, dcc
 from datetime import datetime
+
+def _create_llm_model_dropdown(dropdown_id: str, model_type: str):
+    """
+    Create a dynamic LLM model dropdown with all available providers.
+    
+    Args:
+        dropdown_id: ID for the dropdown component
+        model_type: "quick_think" or "deep_think"
+    
+    Returns:
+        dbc.Select component with provider-aware model options
+    """
+    try:
+        from tradingagents.dataflows.llm_config import get_llm_config
+        
+        llm_config = get_llm_config()
+        models_data = llm_config.get_all_available_models()
+        
+        options = []
+        
+        # Add models from all providers
+        for provider_name, provider_models in models_data.items():
+            models = provider_models.get(model_type, [])
+            for model in models:
+                display_name = f"{provider_name.upper()} - {model}"
+                value = f"{provider_name}:{model}"
+                options.append({"label": display_name, "value": value})
+        
+        # Get default value
+        default_value = llm_config.get_default_model(model_type)
+        
+        return dbc.Select(
+            id=dropdown_id,
+            options=options,
+            value=default_value,
+            className="mb-2"
+        )
+        
+    except Exception as e:
+        # Fallback to basic dropdown if error
+        print(f"Error creating LLM dropdown: {e}")
+        return dbc.Select(
+            id=dropdown_id,
+            options=[
+                {"label": "OpenAI - gpt-4o-mini", "value": "openai:gpt-4o-mini"},
+            ],
+            value="openai:gpt-4o-mini",
+            className="mb-2"
+        )
 
 def create_config_panel():
     """Create the configuration panel for the web UI."""
@@ -157,43 +206,9 @@ def create_config_panel():
             # Add trading mode information display
             html.Div(id="trade-after-analyze-info", className="mb-3"),
             html.H5("LLM Quick Thinker Model:", className="mt-3"),
-            dbc.Select(
-                id="quick-llm",
-                options=[
-                    {"label": "gpt-5", "value": "gpt-5"},
-                    {"label": "gpt-5-mini", "value": "gpt-5-mini"},
-                    {"label": "gpt-5-nano", "value": "gpt-5-nano"},
-                    {"label": "gpt-4.1", "value": "gpt-4.1"},
-                    {"label": "gpt-4.1-nano", "value": "gpt-4.1-nano"},
-                    {"label": "gpt-4.1-mini", "value": "gpt-4.1-mini"},
-                    {"label": "gpt-4o", "value": "gpt-4o"},
-                    {"label": "gpt-4o-mini", "value": "gpt-4o-mini"},
-                    {"label": "o3-mini", "value": "o3-mini"},
-                    {"label": "o3", "value": "o3"},
-                    {"label": "o1", "value": "o1"},
-                ],
-                value="gpt-5-nano",
-                className="mb-2"
-            ),
+            _create_llm_model_dropdown("quick-llm", "quick_think"),
             html.H5("LLM Deep Thinker Model:", className="mt-3"),
-            dbc.Select(
-                id="deep-llm",
-                options=[
-                    {"label": "gpt-5", "value": "gpt-5"},
-                    {"label": "gpt-5-mini", "value": "gpt-5-mini"},
-                    {"label": "gpt-5-nano", "value": "gpt-5-nano"},
-                    {"label": "gpt-4.1", "value": "gpt-4.1"},
-                    {"label": "gpt-4.1-nano", "value": "gpt-4.1-nano"},
-                    {"label": "gpt-4.1-mini", "value": "gpt-4.1-mini"},
-                    {"label": "gpt-4o", "value": "gpt-4o"},
-                    {"label": "gpt-4o-mini", "value": "gpt-4o-mini"},
-                    {"label": "o3-mini", "value": "o3-mini"},
-                    {"label": "o3", "value": "o3"},
-                    {"label": "o1", "value": "o1"},
-                ],
-                value="gpt-5-nano",
-                className="mb-3"
-            ),
+            _create_llm_model_dropdown("deep-llm", "deep_think"),
             # Dynamic Start/Stop button
             html.Div(id="control-button-container", children=[
                 dbc.Button(

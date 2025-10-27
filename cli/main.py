@@ -18,6 +18,11 @@ from rich import box
 from rich.align import Align
 from rich.rule import Rule
 
+# Add current directory to Python path for imports
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from tradingagents.graph.trading_graph import TradingAgentsGraph
 from tradingagents.default_config import DEFAULT_CONFIG
 from cli.models import AnalystType
@@ -445,20 +450,32 @@ def get_user_selections():
     )
     selected_research_depth = select_research_depth()
 
-    # Step 5: Thinking agents
+    # Step 5: Provider selection
     console.print(
         create_question_box(
-            "Step 5: Thinking Agents", "Select your thinking agents for analysis"
+            "Step 5: LLM Providers", "Select your LLM providers"
         )
     )
-    selected_shallow_thinker = select_shallow_thinking_agent()
-    selected_deep_thinker = select_deep_thinking_agent()
+    selected_providers = select_providers()
+    console.print(
+        f"[green]Selected providers:[/green] {', '.join(selected_providers)}"
+    )
+
+    # Step 6: Thinking agents
+    console.print(
+        create_question_box(
+            "Step 6: Thinking Agents", "Select your thinking agents for analysis"
+        )
+    )
+    selected_shallow_thinker = select_shallow_thinking_agent(selected_providers)
+    selected_deep_thinker = select_deep_thinking_agent(selected_providers)
 
     return {
         "ticker": selected_ticker,
         "analysis_date": current_date,  # Always use current date
         "analysts": selected_analysts,
         "research_depth": selected_research_depth,
+        "providers": selected_providers,
         "shallow_thinker": selected_shallow_thinker,
         "deep_thinker": selected_deep_thinker,
     }
@@ -985,6 +1002,89 @@ def run_analysis():
 @app.command()
 def analyze():
     run_analysis()
+
+
+@app.command()
+def providers():
+    """Manage LLM providers and configuration."""
+    console.print("[bold green]TradingAgents Provider Management[/bold green]\n")
+    
+    choices = [
+        questionary.Choice("Show current provider status", value="status"),
+        questionary.Choice("Switch providers", value="switch"),
+        questionary.Choice("Quick switch to single provider", value="quick_switch"),
+        questionary.Choice("Set default models", value="set_defaults"),
+        questionary.Choice("Exit", value="exit"),
+    ]
+    
+    while True:
+        action = questionary.select(
+            "What would you like to do?",
+            choices=choices,
+            instruction="\n- Use arrow keys to navigate\n- Press Enter to select",
+            style=questionary.Style([
+                ("selected", "fg:cyan noinherit"),
+                ("highlighted", "fg:cyan noinherit"),
+                ("pointer", "fg:cyan noinherit"),
+            ]),
+        ).ask()
+        
+        if action == "exit" or action is None:
+            break
+        elif action == "status":
+            show_provider_status()
+        elif action == "switch":
+            switch_providers()
+        elif action == "quick_switch":
+            quick_switch_provider()
+        elif action == "set_defaults":
+            set_default_models()
+        
+        console.print()
+        console.print("Press Enter to continue...")
+        input()
+
+
+@app.command()
+def provider_status():
+    """Show current provider status."""
+    show_provider_status()
+
+
+@app.command()
+def switch_provider():
+    """Switch to different providers."""
+    switch_providers()
+
+
+@app.command()
+def quick_switch():
+    """Quick switch to a single provider."""
+    quick_switch_provider()
+
+
+@app.command()
+def set_defaults():
+    """Set default models."""
+    set_default_models()
+
+
+@app.command()
+def provider_help():
+    """Show comprehensive provider help."""
+    show_provider_help()
+
+
+@app.command()
+def model_comparison():
+    """Show model comparison guide."""
+    show_model_comparison()
+
+
+@app.command()
+def usage_examples():
+    """Show provider usage examples."""
+    show_provider_examples()
 
 
 if __name__ == "__main__":

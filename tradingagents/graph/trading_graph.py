@@ -208,11 +208,16 @@ class TradingAgentsGraph:
         provider_name = provider_name.lower()
         
         # Check if model supports temperature parameter
-        no_temp_models = ["o3", "o4-mini", "gpt-5", "gpt-5-mini", "gpt-5-nano"]
-        kwargs = {}
+        # Models with "reasoning" capabilities (o1, o3 series) don't support temperature
+        no_temp_models = ["o3", "o3-mini", "o4", "o4-mini", "o1", "gpt-5", "gpt-5-mini", "gpt-5-nano"]
+        supports_temperature = not any(model_name.startswith(prefix) or prefix in model_name for prefix in no_temp_models)
         
-        if not any(prefix in model_name for prefix in no_temp_models):
+        # Build kwargs based on model capabilities
+        kwargs = {}
+        if supports_temperature:
             kwargs["temperature"] = 0.2
+        # Note: For models that don't support temperature, we don't pass it at all
+        # ChatOpenAI will handle the default behavior appropriately
         
         if provider_name == "openai":
             # OpenAI model - use ChatOpenAI directly
@@ -228,13 +233,19 @@ class TradingAgentsGraph:
             print(f"[LLM] ⚠️ Chutes models are currently in beta - using OpenAI fallback for stability")
             
             # Always use OpenAI fallback for Chutes models
-            fallback_model = "gpt-4o-mini" if "quick" in model_spec.lower() else "o3-mini"
+            fallback_model = "gpt-4o-mini" if "quick" in model_spec.lower() else "gpt-4o"
             print(f"[LLM] 🔄 Using OpenAI model: {fallback_model}")
+            
+            # Recalculate kwargs for fallback model
+            fallback_supports_temp = not any(fallback_model.startswith(prefix) or prefix in fallback_model for prefix in no_temp_models)
+            fallback_kwargs = {}
+            if fallback_supports_temp:
+                fallback_kwargs["temperature"] = 0.2
             
             return ChatOpenAI(
                 model=fallback_model,
                 api_key=api_key,
-                **kwargs
+                **fallback_kwargs
             )
         else:
             # Unknown provider - fallback to OpenAI with the model name as-is

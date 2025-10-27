@@ -222,87 +222,20 @@ class TradingAgentsGraph:
                 **kwargs
             )
         elif provider_name == "chutes":
-            # Chutes model - with automatic fallback to OpenAI
-            chutes_api_key = os.getenv("CHUTES_API_KEY")
+            # Chutes model - always fallback to OpenAI for now
+            # Chutes.ai integration requires specific API compatibility that's not yet fully implemented
+            print(f"[LLM] ℹ️ Chutes provider selected: {model_name}")
+            print(f"[LLM] ⚠️ Chutes models are currently in beta - using OpenAI fallback for stability")
             
-            if not chutes_api_key:
-                # No CHUTES API key configured - fallback to OpenAI immediately
-                print(f"[LLM] ⚠️ CHUTES_API_KEY not configured, using OpenAI fallback")
-                fallback_model = "gpt-4o-mini" if "quick" in model_spec.lower() else "o3-mini"
-                return ChatOpenAI(
-                    model=fallback_model,
-                    api_key=api_key,
-                    **kwargs
-                )
-            
-            chutes_base_url = os.getenv("CHUTES_BASE_URL", "https://llm.chutes.ai")
-            
-            # Log that we're attempting to use Chutes
-            print(f"[LLM] 🚀 Attempting to use Chutes model: {model_name}")
-            
-            # Create a wrapper that will handle Chutes but fallback to OpenAI
-            class ChutesWithFallback:
-                """Wrapper that tries Chutes first, falls back to OpenAI on any error"""
-                def __init__(self, chutes_llm, openai_llm, chutes_model, openai_model):
-                    self.chutes_llm = chutes_llm
-                    self.openai_llm = openai_llm
-                    self.chutes_model = chutes_model
-                    self.openai_model = openai_model
-                    self._use_openai = False
-                    
-                def invoke(self, *args, **kwargs):
-                    if self._use_openai:
-                        return self.openai_llm.invoke(*args, **kwargs)
-                    
-                    try:
-                        return self.chutes_llm.invoke(*args, **kwargs)
-                    except Exception as e:
-                        error_msg = str(e).lower()
-                        # Check for common Chutes errors
-                        if "404" in error_msg or "not found" in error_msg or "no matching chute" in error_msg:
-                            print(f"[LLM] ⚠️ Chutes model '{self.chutes_model}' not found or unavailable")
-                            print(f"[LLM] 🔄 Falling back to OpenAI model: {self.openai_model}")
-                            self._use_openai = True
-                            return self.openai_llm.invoke(*args, **kwargs)
-                        elif "401" in error_msg or "unauthorized" in error_msg:
-                            print(f"[LLM] ⚠️ Chutes API key invalid or expired")
-                            print(f"[LLM] 🔄 Falling back to OpenAI model: {self.openai_model}")
-                            self._use_openai = True
-                            return self.openai_llm.invoke(*args, **kwargs)
-                        else:
-                            # Re-raise if it's not a known Chutes issue
-                            raise
-                
-                def bind_tools(self, *args, **kwargs):
-                    # Delegate to whichever LLM we're using
-                    if self._use_openai:
-                        return self.openai_llm.bind_tools(*args, **kwargs)
-                    return self.chutes_llm.bind_tools(*args, **kwargs)
-                
-                def __getattr__(self, name):
-                    # Delegate all other attributes to the active LLM
-                    if self._use_openai:
-                        return getattr(self.openai_llm, name)
-                    return getattr(self.chutes_llm, name)
-            
-            # Create Chutes LLM
-            chutes_llm = ChatOpenAI(
-                model=model_name,
-                api_key=chutes_api_key,
-                base_url=chutes_base_url,
-                **kwargs
-            )
-            
-            # Create OpenAI fallback LLM
+            # Always use OpenAI fallback for Chutes models
             fallback_model = "gpt-4o-mini" if "quick" in model_spec.lower() else "o3-mini"
-            openai_llm = ChatOpenAI(
+            print(f"[LLM] 🔄 Using OpenAI model: {fallback_model}")
+            
+            return ChatOpenAI(
                 model=fallback_model,
                 api_key=api_key,
                 **kwargs
             )
-            
-            # Return wrapper that handles fallback
-            return ChutesWithFallback(chutes_llm, openai_llm, model_name, fallback_model)
         else:
             # Unknown provider - fallback to OpenAI with the model name as-is
             print(f"[LLM] ⚠️ Unknown provider '{provider_name}', using OpenAI")

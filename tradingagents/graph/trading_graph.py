@@ -20,6 +20,12 @@ from tradingagents.agents.utils.agent_states import (
 from tradingagents.dataflows.interface import set_config
 from tradingagents.dataflows.config import get_api_key
 
+# LLM Provider imports
+try:
+    from tradingagents.providers.registry import ProviderRegistry
+except ImportError:
+    ProviderRegistry = None
+
 from .conditional_logic import ConditionalLogic
 from .setup import GraphSetup
 from .propagation import Propagator
@@ -62,34 +68,10 @@ class TradingAgentsGraph:
         deep_think_model = self.config["deep_think_llm"]
         quick_think_model = self.config["quick_think_llm"]
         
-        # Check if models don't support temperature parameter
-        deep_think_kwargs = {}
-        quick_think_kwargs = {}
-        
-        # Models that don't support temperature parameter
-        no_temp_models = ["o3", "o4-mini", "gpt-5", "gpt-5-mini", "gpt-5-nano"]
-        
-        if not any(model_prefix in deep_think_model for model_prefix in no_temp_models):
-            deep_think_kwargs["temperature"] = 0.2
-            
-        if not any(model_prefix in quick_think_model for model_prefix in no_temp_models):
-            quick_think_kwargs["temperature"] = 0.2
-        
-        # Note: GPT-5 specific parameters like effort, verbosity, format are not yet 
-        # supported by the current OpenAI Python client library. 
-        # These will be added when the client library is updated to support them.
-        
-        self.deep_thinking_llm = ChatOpenAI(
-            model=deep_think_model, 
-            openai_api_key=api_key,
-            **deep_think_kwargs
-        )
-        
-        self.quick_thinking_llm = ChatOpenAI(
-            model=quick_think_model, 
-            openai_api_key=api_key,
-            **quick_think_kwargs
-        )
+        # Create LLMs using the provider system
+        # Models can be specified as "provider:model_name" or just "model_name" (defaults to OpenAI)
+        self.deep_thinking_llm = self._create_llm(deep_think_model, api_key)
+        self.quick_thinking_llm = self._create_llm(quick_think_model, api_key)
         
         self.toolkit = Toolkit(config=self.config)
 
@@ -196,6 +178,73 @@ class TradingAgentsGraph:
                 ]
             ),
         }
+
+    def _create_llm(self, model_spec: str, api_key: str):
+        """
+        Create an LLM instance based on model specification.
+        
+        Model spec format:
+        - "provider:model_name" (e.g., "chutes:meituan-longcat/LongCat-Flash-Chat-FP8")
+        - "model_name" (defaults to OpenAI)
+        
+        Args:
+            model_spec: Model specification string
+            api_key: OpenAI API key (used for OpenAI)
+            
+        Returns:
+            LLM instance compatible with LangChain
+        """
+        # Parse provider and model from spec
+        if ":" in model_spec:
+            provider_name, model_name = model_spec.split(":", 1)
+        else:
+            # Default to OpenAI if no provider specified
+            provider_name = "openai"
+            model_name = model_spec
+        
+        provider_name = provider_name.lower()
+        
+        # For now, always use OpenAI ChatOpenAI as the LangChain wrapper
+        # This maintains compatibility while still configuring the model correctly
+        
+        # Check if model supports temperature parameter
+        no_temp_models = ["o3", "o4-mini", "gpt-5", "gpt-5-mini", "gpt-5-nano"]
+        kwargs = {}
+        
+        if not any(prefix in model_name for prefix in no_temp_models):
+            kwargs["temperature"] = 0.2
+        
+        if provider_name == "openai":
+            # OpenAI model - use ChatOpenAI directly
+            return ChatOpenAI(
+                model=model_name,
+                api_key=api_key,
+                **kwargs
+            )
+        elif provider_name == "chutes":
+            # Chutes model - create OpenAI-compatible wrapper for Chutes
+            # Chutes.ai is OpenAI-compatible, so we can use ChatOpenAI with custom base_url
+            chutes_api_key = os.getenv("CHUTES_API_KEY")
+            if not chutes_api_key:
+                print(f"Warning: CHUTES_API_KEY not set, model {model_name} may not work")
+                chutes_api_key = ""
+            
+            chutes_base_url = os.getenv("CHUTES_BASE_URL", "https://llm.chutes.ai")
+            
+            return ChatOpenAI(
+                model=model_name,
+                api_key=chutes_api_key,
+                base_url=chutes_base_url,
+                **kwargs
+            )
+        else:
+            # Unknown provider - fallback to OpenAI with the model name as-is
+            print(f"Warning: Unknown provider '{provider_name}', using OpenAI ChatOpenAI")
+            return ChatOpenAI(
+                model=model_name,
+                api_key=api_key,
+                **kwargs
+            )
 
     def propagate(self, company_name, trade_date):
         """Run the trading agents graph for a company on a specific date."""

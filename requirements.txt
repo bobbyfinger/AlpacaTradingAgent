@@ -28,3 +28,10 @@ dash>=3.0.0
 dash-bootstrap-components>=2.0.0
 flask>=3.0.0
 alpaca-py>=0.8.2
+# Testing dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
+pytest-mock>=3.10.0
+pytest-asyncio>=0.21.0
+pytest-xdist>=3.0.0
+coverage>=7.0.0

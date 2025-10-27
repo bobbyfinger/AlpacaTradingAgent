@@ -101,15 +101,17 @@ class LLMConfig:
         if "default_configuration" in self._custom_models:
             default_config = self._custom_models["default_configuration"]
             
-            if "quick_think_provider" in default_config:
-                quick_model = default_config.get("quick_think_model")
-                if quick_model:
-                    self._config["default_models"]["quick_think"] = f"{default_config['quick_think_provider']}:{quick_model}"
-            
-            if "deep_think_provider" in default_config:
-                deep_model = default_config.get("deep_think_model")
-                if deep_model:
-                    self._config["default_models"]["deep_think"] = f"{default_config['deep_think_provider']}:{deep_model}"
+            # Only merge if default_config is not None/empty
+            if default_config and isinstance(default_config, dict):
+                if "quick_think_provider" in default_config:
+                    quick_model = default_config.get("quick_think_model")
+                    if quick_model:
+                        self._config["default_models"]["quick_think"] = f"{default_config['quick_think_provider']}:{quick_model}"
+                
+                if "deep_think_provider" in default_config:
+                    deep_model = default_config.get("deep_think_model")
+                    if deep_model:
+                        self._config["default_models"]["deep_think"] = f"{default_config['deep_think_provider']}:{deep_model}"
     
     def _get_default_config(self) -> Dict[str, Any]:
         """Get default configuration."""

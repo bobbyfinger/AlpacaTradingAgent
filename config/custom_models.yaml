@@ -52,11 +52,16 @@ providers:
           # DeepSeek R1 est optimisé pour le raisonnement mathématique et codage
 
 # Configuration par défaut
+# NOTE: Cette configuration est OPTIONNELLE et surchargera llm_providers.yaml si définie
+# Par défaut, llm_providers.yaml est la source de configuration primaire
 default_configuration:
-  quick_think_provider: "chutes"
-  quick_think_model: "meituan-longcat/LongCat-Flash-Chat-FP8"  # Plus rapide et fonctionnel
-  deep_think_provider: "chutes"
-  deep_think_model: "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"  # Meilleur pour raisonnement complexe
+  # Décommente ces lignes si tu veux utiliser Chutes par défaut :
+  # quick_think_provider: "chutes"
+  # quick_think_model: "meituan-longcat/LongCat-Flash-Chat-FP8"
+  # deep_think_provider: "chutes"
+  # deep_think_model: "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+  
+  # Sinon, les defaults OpenAI de llm_providers.yaml sont utilisés
 
 # Mapping des modèles pour le système
 model_mappings:

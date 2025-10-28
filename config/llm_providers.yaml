@@ -1,80 +1,201 @@
 # LLM Providers Configuration
-# This file configures multiple LLM providers for the AlpacaTradingAgent system
+# ==========================
+# This file controls which LLM providers are available and their settings.
+# 
+# Providers:
+# - openai: Default provider (required for fallback)
+# - chutes: Alternative provider for cost optimization (optional)
 
-# Default provider to use when not specified
-# NOTE: Change to "chutes" if you have Chutes.ai configured with CHUTES_API_KEY
-default_provider: "openai"
-
-# Default models for different thinking types
-# NOTE: You can change these to Chutes models like "chutes:model-id" if available
-default_models:
-  quick_think: "openai:gpt-4o-mini"
-  deep_think: "openai:o3-mini"
-
-# Provider configurations
 providers:
-  # OpenAI Configuration
+  # Default provider to use if not specified
+  default: "openai"
+  
+  # OpenAI Provider Configuration
   openai:
-    # API key - can be set via OPENAI_API_KEY environment variable
-    api_key: "${OPENAI_API_KEY}"
-    # Optional custom base URL - can be set via OPENAI_BASE_URL environment variable
-    base_url: "${OPENAI_BASE_URL}"
-    # Available models (auto-discovered from API)
-    models:
-      quick_think:
-        - "gpt-5-nano"      # Ultra-efficient model for lightweight tasks
-        - "gpt-5-mini"       # Streamlined model balancing speed and capability
-        - "gpt-4.1"          # Proven flagship model for complex operations
-        - "gpt-4.1-mini"      # Compact variant with strong performance
-        - "gpt-4.1-nano"      # Minimalist model for basic automation
-        - "gpt-4o"            # Versatile model for general-purpose reasoning
-        - "gpt-4o-mini"        # Optimized for speed and efficiency
-      deep_think:
-        - "gpt-5"             # Next-gen flagship model for high-complexity tasks
-        - "gpt-5-mini"          # Streamlined model balancing speed and capability
-        - "gpt-5-nano"          # Ultra-efficient model for lightweight deep thinking
-        - "gpt-4.1"             # Proven flagship model for complex operations
-        - "gpt-4.1-mini"         # Compact variant with strong performance
-        - "gpt-4.1-nano"         # Minimalist model for basic deep thinking
-        - "gpt-4o"               # Versatile model for general-purpose reasoning
-        - "gpt-4o-mini"           # Optimized for speed and efficiency
-        - "o3-mini"              # Compact reasoning model for complex analysis
-        - "o3"                   # Advanced reasoning model for deep analysis
-        - "o1"                   # Original reasoning model for complex tasks
-
-  # Chutes.ai Configuration
-  chutes:
-    # API key - can be set via CHUTES_API_KEY environment variable
-    api_key: "${CHUTES_API_KEY}"
-    # Base URL - can be set via CHUTES_BASE_URL environment variable
-    base_url: "${CHUTES_BASE_URL:-https://llm.chutes.ai}"
+    enabled: true
+    name: "OpenAI"
+    description: "OpenAI's GPT models"
+    api_key_env: "OPENAI_API_KEY"
+    base_url: "https://api.openai.com/v1"
+    
     # Available models
     models:
-      quick_think:
-        - "zai-org/GLM-4.5-Air"
-        - "meituan-longcat/LongCat-Flash-Chat-FP8"
-      deep_think:
-        - "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B"
+      gpt-4o:
+        name: "GPT-4o"
+        description: "Latest GPT-4 optimized model"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 4096
+        cost_input_per_million: 2.50
+        cost_output_per_million: 10.00
+      
+      gpt-4o-mini:
+        name: "GPT-4o Mini"
+        description: "Fast and cost-effective GPT-4 variant"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 16384
+        cost_input_per_million: 0.15
+        cost_output_per_million: 0.60
+      
+      gpt-3.5-turbo:
+        name: "GPT-3.5 Turbo"
+        description: "Fast and reliable model"
+        type: "chat"
+        context_window: 16384
+        max_tokens: 4096
+        cost_input_per_million: 0.50
+        cost_output_per_million: 1.50
+      
+      o3-mini:
+        name: "o3-mini"
+        description: "Reasoning model (fastest reasoning)"
+        type: "reasoning"
+        context_window: 128000
+        max_tokens: 65536
+        cost_input_per_million: 1.10
+        cost_output_per_million: 4.40
+        supports_temperature: false  # Reasoning models don't support temperature
+  
+  # Chutes.ai Provider Configuration (Optional)
+  chutes:
+    enabled: false  # Set to true if CHUTES_API_KEY is available
+    name: "Chutes.ai"
+    description: "Cost-optimized alternative provider with diverse models"
+    api_key_env: "CHUTES_API_KEY"
+    base_url: "https://llm.chutes.ai"
+    
+    # Available models grouped by capability
+    models:
+      # Fast & Cheap Models
+      deepseek-ai/DeepSeek-V3.1-turbo:
+        name: "DeepSeek V3.1 Turbo"
+        description: "Fastest DeepSeek variant"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 32768
+        cost_input_per_million: 1.00
+        cost_output_per_million: 3.00
+      
+      Qwen/Qwen3-30B-A3B-Instruct-2507:
+        name: "Qwen 3 30B"
+        description: "Fast and capable Qwen model"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 8192
+        cost_input_per_million: 0.06
+        cost_output_per_million: 0.25
+      
+      zai-org/GLM-4.5-Air:
+        name: "GLM-4.5 Air"
+        description: "Lightweight and fast GLM model"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 8192
+        cost_input_per_million: 0.01
+        cost_output_per_million: 0.01
+      
+      # Balanced Models
+      deepseek-ai/DeepSeek-V3:
+        name: "DeepSeek V3"
+        description: "High-quality general purpose model"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 32768
+        cost_input_per_million: 0.30
+        cost_output_per_million: 1.20
+      
+      zai-org/GLM-4.6-FP8:
+        name: "GLM-4.6 FP8"
+        description: "Advanced GLM with extended context (200K)"
+        type: "reasoning"
+        context_window: 200000
+        max_tokens: 32768
+        cost_input_per_million: 0.60
+        cost_output_per_million: 2.20
+      
+      # Reasoning Models
+      deepseek-ai/DeepSeek-R1:
+        name: "DeepSeek R1"
+        description: "Reasoning model with step-by-step thinking"
+        type: "reasoning"
+        context_window: 128000
+        max_tokens: 32768
+        cost_input_per_million: 0.30
+        cost_output_per_million: 1.20
+      
+      deepseek-ai/DeepSeek-R1-0528-Qwen3-8B:
+        name: "DeepSeek R1 Qwen 8B"
+        description: "Compact reasoning model (8B parameters)"
+        type: "reasoning"
+        context_window: 128000
+        max_tokens: 32768
+        cost_input_per_million: 0.03
+        cost_output_per_million: 0.11
+      
+      Qwen/Qwen3-235B-A22B-Thinking-2507:
+        name: "Qwen 3 235B Thinking"
+        description: "Large reasoning model with tool calling"
+        type: "reasoning"
+        context_window: 128000
+        max_tokens: 32768
+        cost_input_per_million: 0.11
+        cost_output_per_million: 0.60
+      
+      # Legacy/Compatibility Models
+      llama-3.1-70b:
+        name: "Llama 3.1 70B"
+        description: "Open-source Llama model (70B parameters)"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 8192
+        cost_input_per_million: 0.60
+        cost_output_per_million: 0.60
+      
+      llama-3.1-8b:
+        name: "Llama 3.1 8B"
+        description: "Open-source Llama model (8B parameters)"
+        type: "chat"
+        context_window: 128000
+        max_tokens: 8192
+        cost_input_per_million: 0.20
+        cost_output_per_million: 0.20
 
-# Fallback providers to try if primary provider fails
-fallback_providers:
-  - "openai"
+# Default models for different use cases
+defaults:
+  # For deep analysis and reasoning
+  deep_thinking: "gpt-4o"
+  deep_thinking_chutes: "deepseek-ai/DeepSeek-V3"
+  
+  # For quick responses
+  quick_response: "gpt-4o-mini"
+  quick_response_chutes: "deepseek-ai/DeepSeek-V3.1-turbo"
 
-# Global settings
-retry_attempts: 3
-timeout: 60
+# Feature flags
+features:
+  # Enable cost tracking across all requests
+  cost_tracking: true
+  
+  # Enable provider health checks
+  health_checks: true
+  
+  # Enable automatic fallback if provider fails
+  fallback_enabled: true
+  
+  # Fallback order: if primary provider fails, try these in order
+  fallback_order:
+    - "openai"  # Always fallback to OpenAI as last resort
 
-# Performance monitoring
-monitoring:
-  track_costs: true
-  track_tokens: true
-  log_requests: false
-
-# Advanced settings
-advanced:
-  # Enable provider switching during runtime
-  allow_runtime_switching: true
-  # Cache provider instances for performance
-  cache_providers: true
-  # Validate provider configurations on startup
-  validate_on_startup: true
+# Logging configuration
+logging:
+  # Log provider selection decisions
+  log_provider_selection: true
+  
+  # Log cost calculations
+  log_costs: true
+  
+  # Log API errors
+  log_errors: true
+  
+  # Log health checks
+  log_health_checks: false  # Can be noisy, disabled by default

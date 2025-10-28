@@ -1,0 +1,140 @@
+╔═════════════════════════════════════════════════════════════════════════════╗
+║                  CHUTES.AI INTEGRATION - QUICK REFERENCE                    ║
+║                         Level 1: Quick Start (✅ DONE)                       ║
+╚═════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 📦 WHAT YOU HAVE NOW                                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+1. CONFIGURATION FILES
+   ✅ .env.example                    - Template for API keys and settings
+   ✅ config/llm_providers.yaml        - Provider definitions and models
+   
+2. VALIDATION SCRIPT
+   ✅ scripts/test_chutes_simple.py   - Test connectivity and basic functionality
+   
+3. UNDERLYING PROVIDER SYSTEM
+   ✅ tradingagents/llm_providers/    - Modern LLM abstraction layer
+      ├── get_llm.py                  - Factory function (main entry point)
+      ├── base.py                     - Base provider classes
+      ├── chutes_provider.py          - Chutes.ai HTTP client
+      ├── openai_provider.py          - OpenAI adapter
+      ├── provider_manager.py         - Multi-provider orchestration
+      └── compatibility.py            - LangChain ChatOpenAI wrapper
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🚀 HOW TO USE (Quick Start)                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+STEP 1: Set up environment
+   $ cp .env.example .env
+   $ export OPENAI_API_KEY="your-openai-key"
+   $ export CHUTES_API_KEY="your-chutes-key"
+
+STEP 2: Test connectivity
+   $ python scripts/test_chutes_simple.py
+   
+   Expected output:
+   ✅ CHUTES_API_KEY found
+   ✅ LLM instance created successfully
+   ✅ Received response from Chutes.ai
+   ✅ ALL TESTS PASSED
+
+STEP 3: Use in code (when ready for Level 2)
+   from tradingagents.llm_providers import get_llm
+   
+   # Chutes.ai (fast and cheap)
+   llm = get_llm("chutes:deepseek-ai/DeepSeek-V3.1-turbo")
+   response = llm.invoke("Your prompt")
+   
+   # OpenAI (default fallback)
+   llm = get_llm("gpt-4o-mini")
+   response = llm.invoke("Your prompt")
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 📋 AVAILABLE MODELS                                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+CHUTES.AI MODELS (see config/llm_providers.yaml for complete list):
+   Fast Models (~$0.0001/token):
+   - chutes:meta-llama/Llama-3.1-70B-Instruct
+   - chutes:mistralai/Mistral-Large
+   
+   Balanced Models (~$0.0002/token):
+   - chutes:deepseek-ai/DeepSeek-V3.1-turbo
+   - chutes:qwen/QwQ-32B
+   
+   Reasoning Models (~$0.0005/token):
+   - chutes:deepseek-ai/DeepSeek-V3
+   - chutes:deepseek-ai/DeepSeek-R1
+
+OPENAI MODELS:
+   - gpt-4o
+   - gpt-4o-mini
+   - gpt-4-turbo
+   - And others (see config/llm_providers.yaml)
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🔍 CONFIGURATION FILES EXPLAINED                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+.env.example
+   • OPENAI_API_KEY         - Required for fallback (from OpenAI dashboard)
+   • CHUTES_API_KEY         - Optional (from Chutes.ai console)
+   • LLM_PROVIDER           - Provider name (default: "openai")
+   • LLM_MODEL_DEEP         - For deep thinking (default: gpt-4o)
+   • LLM_MODEL_QUICK        - For quick response (default: gpt-4o-mini)
+
+config/llm_providers.yaml
+   • providers.default      - Default provider ("openai" or "chutes")
+   • providers.openai       - OpenAI configuration and models
+   • providers.chutes       - Chutes.ai configuration and models
+   • features               - Cost tracking, health checks, fallback
+   • logging                - Debug level and log configuration
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ ⚠️  IMPORTANT NOTES                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+✓ OpenAI remains the DEFAULT provider for safety and stability
+✓ Chutes.ai is fully optional and requires explicit selection
+✓ All existing code continues to work WITHOUT ANY CHANGES
+✓ The get_llm() factory is the recommended integration point
+✓ Backward compatibility is 100% maintained
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 📈 NEXT LEVELS (Future Work)                                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+LEVEL 2 - Integration (1 hour)
+   [ ] Modify TradingAgentsGraph to use get_llm() factory
+   [ ] Add provider parameter to config
+   [ ] Enable provider selection in initialization
+
+LEVEL 3 - CLI/UI (45 minutes)
+   [ ] Add --provider CLI argument
+   [ ] Add provider selector in Web UI
+   [ ] Add user documentation
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 📞 TROUBLESHOOTING                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Problem: "CHUTES_API_KEY not set"
+   Solution: export CHUTES_API_KEY='your_key_here'
+             Then run: python scripts/test_chutes_simple.py
+
+Problem: "Chutes provider requires CHUTES_API_KEY"
+   Solution: Check .env file or environment variables
+             Run: echo $CHUTES_API_KEY (should show your key)
+
+Problem: "OpenAI provider available" but Chutes fails
+   Solution: This is NORMAL! Chutes.ai is optional
+             You can still use OpenAI (the default)
+             Set CHUTES_API_KEY if you want to use Chutes
+
+Problem: Module import errors
+   Solution: Ensure you're in the project root directory
+             Run: python scripts/test_chutes_simple.py
+             (not cd into scripts/ folder)

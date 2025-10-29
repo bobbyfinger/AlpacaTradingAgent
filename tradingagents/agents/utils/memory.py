@@ -1,34 +1,106 @@
 import chromadb
 from chromadb.config import Settings
-from openai import OpenAI
 import numpy as np
+import os
+import logging
 from tradingagents.dataflows.config import get_api_key
+from tradingagents.llm_providers.get_embedding import get_embedding, get_embedding_dimension
+
+logger = logging.getLogger(__name__)
 
 
 class FinancialSituationMemory:
-    def __init__(self, name):
-        # Get API key from environment variables or config
-        api_key = get_api_key("openai_api_key", "OPENAI_API_KEY")
-        self.client = OpenAI(api_key=api_key)
+    """
+    Memory system for financial situations using Chroma DB with configurable embedding providers.
+    
+    Supports multiple embedding providers:
+    - OpenAI (default): text-embedding-ada-002, text-embedding-3-small, text-embedding-3-large
+    - Chutes.ai (optional): E5-large-v2 (50x cheaper), Nomic, BGE, E5-small
+    
+    The provider and model can be configured via:
+    1. Environment variables: EMBEDDING_PROVIDER, EMBEDDING_MODEL
+    2. Constructor parameters: provider, model
+    3. Defaults: OpenAI text-embedding-ada-002
+    """
+    
+    def __init__(self, name, provider=None, model=None):
+        """
+        Initialize FinancialSituationMemory with configurable embedding provider.
+        
+        Args:
+            name: Collection name in Chroma DB
+            provider: Embedding provider ("openai" or "chutes"), defaults to env or "openai"
+            model: Embedding model name, defaults to provider default
+        """
+        # Store configuration
+        self.provider = provider or os.getenv("EMBEDDING_PROVIDER", "openai")
+        self.model = model or os.getenv("EMBEDDING_MODEL", None)
+        
+        # Initialize Chroma DB
         self.chroma_client = chromadb.Client(Settings(allow_reset=True))
-        self.situation_collection = self.chroma_client.get_or_create_collection(name=name)
+        
+        # Get embedding dimension for the selected provider/model
+        try:
+            self.embedding_dimension = get_embedding_dimension(self.provider, self.model)
+        except ValueError as e:
+            logger.warning(f"Invalid embedding config: {e}, falling back to OpenAI")
+            self.provider = "openai"
+            self.model = None
+            self.embedding_dimension = get_embedding_dimension(self.provider, self.model)
+        
+        # Create or get collection with correct embedding dimension
+        self.situation_collection = self.chroma_client.get_or_create_collection(
+            name=name,
+            metadata={"hnsw:space": "cosine"}  # Use cosine distance
+        )
+        
+        logger.info(
+            f"Initialized FinancialSituationMemory with {self.provider} "
+            f"(model: {self.model or 'default'}, dimension: {self.embedding_dimension})"
+        )
 
     def get_embedding(self, text):
-        """Get OpenAI embedding for a text"""
-        # Truncate text if it exceeds the model's token limit
-        # text-embedding-ada-002 has a max context length of 8192 tokens
-        # Conservative estimate: ~3 characters per token for safety margin
-        max_chars = 24000  # ~8000 tokens * 3 chars/token
-        if len(text) > max_chars:
-            # Take first part and last part to preserve both beginning and end context
-            half_chars = max_chars // 2
-            text = text[:half_chars] + "\n...[TRUNCATED]...\n" + text[-half_chars:]
-            print(f"[MEMORY] Warning: Text truncated to ~{max_chars} characters for embedding")
+        """
+        Get embedding for text using configured provider.
         
-        response = self.client.embeddings.create(
-            model="text-embedding-ada-002", input=text
+        Automatically truncates text if needed for the embedding model's token limit.
+        Different models have different token limits:
+        - OpenAI: ~8192 tokens (~24000 characters)
+        - Chutes E5-large: ~512 tokens (~1536 characters)
+        
+        Args:
+            text: Text to embed
+            
+        Returns:
+            List of floats representing the embedding
+        """
+        # Estimate max characters based on provider/model
+        # Conservative estimate: ~3 characters per token for safety
+        if self.provider == "openai":
+            max_chars = 24000  # ~8000 tokens for ada-002/3-small
+        elif self.provider == "chutes":
+            max_chars = 1500  # Conservative for most Chutes models
+        else:
+            max_chars = 24000  # Default to OpenAI limit
+        
+        # Truncate if necessary
+        if len(text) > max_chars:
+            half_chars = max_chars // 2
+            original_length = len(text)
+            text = text[:half_chars] + "\n...[TRUNCATED]...\n" + text[-half_chars:]
+            logger.warning(
+                f"[MEMORY] Text truncated from {original_length} to {len(text)} chars "
+                f"for {self.provider} embedding"
+            )
+        
+        # Use the new get_embedding factory function
+        embedding = get_embedding(
+            text,
+            provider=self.provider,
+            model=self.model
         )
-        return response.data[0].embedding
+        
+        return embedding
 
     def add_situations(self, situations_and_advice):
         """Add financial situations and their corresponding advice. Parameter is a list of tuples (situation, rec)"""

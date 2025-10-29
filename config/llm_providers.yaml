@@ -152,14 +152,119 @@ providers:
         cost_input_per_million: 0.60
         cost_output_per_million: 0.60
       
-      llama-3.1-8b:
-        name: "Llama 3.1 8B"
-        description: "Open-source Llama model (8B parameters)"
-        type: "chat"
-        context_window: 128000
-        max_tokens: 8192
-        cost_input_per_million: 0.20
-        cost_output_per_million: 0.20
+       llama-3.1-8b:
+         name: "Llama 3.1 8B"
+         description: "Open-source Llama model (8B parameters)"
+         type: "chat"
+         context_window: 128000
+         max_tokens: 8192
+         cost_input_per_million: 0.20
+         cost_output_per_million: 0.20
+
+# Embedding Models Configuration
+# ===============================
+# Used for semantic search, vector databases, and similarity matching
+embeddings:
+  # Default embedding provider
+  default: "openai"
+  
+  # OpenAI Embedding Models
+  openai:
+    enabled: true
+    name: "OpenAI Embeddings"
+    description: "High-quality embeddings from OpenAI"
+    api_key_env: "OPENAI_API_KEY"
+    
+    models:
+      text-embedding-3-large:
+        name: "Text Embedding 3 Large"
+        description: "Highest quality OpenAI embedding (3072 dimensions)"
+        dimension: 3072
+        cost_per_million_tokens: 0.13
+        quality_score: 5.0
+        use_case: "Production, high accuracy needed"
+      
+      text-embedding-3-small:
+        name: "Text Embedding 3 Small"
+        description: "Efficient OpenAI embedding (1536 dimensions)"
+        dimension: 1536
+        cost_per_million_tokens: 0.02
+        quality_score: 4.8
+        use_case: "Production, cost-conscious"
+      
+      text-embedding-ada-002:
+        name: "Text Embedding Ada 002"
+        description: "Legacy but reliable OpenAI embedding (1536 dimensions)"
+        dimension: 1536
+        cost_per_million_tokens: 0.10
+        quality_score: 4.0
+        use_case: "Backward compatibility (current default)"
+  
+  # Chutes.ai Embedding Models
+  chutes:
+    enabled: false  # Set to true if CHUTES_API_KEY is available
+    name: "Chutes.ai Embeddings"
+    description: "Cost-optimized embeddings via Chutes.ai"
+    api_key_env: "CHUTES_API_KEY"
+    base_url: "https://llm.chutes.ai"
+    
+    models:
+      e5-large-v2:
+        name: "E5 Large v2"
+        description: "High-quality multilingual embeddings (1024 dimensions)"
+        dimension: 1024
+        cost_per_million_tokens: 0.005
+        quality_score: 4.2
+        use_case: "Cost optimization, multilingual support"
+        cost_vs_openai: "50x cheaper than ada-002, 26x cheaper than 3-small"
+        notes: "Recommended for financial analysis at scale"
+      
+      nomic-embed-text-v1:
+        name: "Nomic Embed Text v1"
+        description: "Fast general-purpose embeddings (768 dimensions)"
+        dimension: 768
+        cost_per_million_tokens: 0.003
+        quality_score: 4.0
+        use_case: "Cost optimization, lightweight"
+        cost_vs_openai: "33x cheaper than ada-002"
+        notes: "Good for real-time applications"
+      
+      bge-base-en-v1.5:
+        name: "BGE Base English v1.5"
+        description: "English-optimized embeddings (768 dimensions)"
+        dimension: 768
+        cost_per_million_tokens: 0.003
+        quality_score: 4.0
+        use_case: "Cost optimization, English-only"
+        cost_vs_openai: "33x cheaper than ada-002"
+        notes: "Excellent for financial/trading domain"
+      
+      e5-small-v2:
+        name: "E5 Small v2"
+        description: "Lightweight embeddings (384 dimensions)"
+        dimension: 384
+        cost_per_million_tokens: 0.001
+        quality_score: 3.5
+        use_case: "Extreme cost optimization"
+        cost_vs_openai: "100x cheaper than ada-002"
+        notes: "Suitable for high-volume, less critical applications"
+
+# Default embedding models for different scenarios
+embedding_defaults:
+  # High accuracy, cost is secondary
+  high_quality: "text-embedding-3-large"
+  
+  # Balanced approach (recommended)
+  balanced: "text-embedding-3-small"
+  
+  # Current default (backward compatibility)
+  current: "text-embedding-ada-002"
+  
+  # Cost optimized with Chutes.ai
+  cost_optimized: "chutes:e5-large-v2"
+  
+  # Maximum cost savings
+  minimum_cost: "chutes:e5-small-v2"
 
 # Default models for different use cases
 defaults:

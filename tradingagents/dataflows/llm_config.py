@@ -218,7 +218,12 @@ class LLMConfig:
         
         # Validate provider configurations
         for provider_name, provider_config in self._config["providers"].items():
-            if not provider_config.get("api_key"):
+            # Skip validation if provider_config is not a dict (it might be just a name string from YAML)
+            if not isinstance(provider_config, dict):
+                continue
+            
+            # Check for API key if the provider_config has an 'api_key' field
+            if "api_key" in provider_config and not provider_config.get("api_key"):
                 # Only require API key for the default provider
                 if provider_name == default_provider:
                     raise LLMProviderError(f"API key required for default provider '{provider_name}'")

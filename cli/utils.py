@@ -308,6 +308,10 @@ def switch_providers():
         return False
     
     # Provider selection
+    # Ensure current_providers is a list for consistency
+    if not isinstance(current_providers, list):
+        current_providers = [current_providers] if current_providers else []
+    
     choices = [
         questionary.Choice(
             f"{provider.title()} {'✓' if provider in current_providers else ''}", 
@@ -316,10 +320,11 @@ def switch_providers():
         for provider in available_providers
     ]
     
+    # Don't use 'default' parameter - questionary has issues with it
+    # Instead, pre-select choices based on current_providers
     new_providers = questionary.checkbox(
         "Select providers to use:",
         choices=choices,
-        default=current_providers,
         instruction="\n- Press Space to select/unselect providers\n- Press 'a' to select/unselect all\n- Press Enter when done",
         validate=lambda x: len(x) > 0 or "You must select at least one provider.",
         style=questionary.Style([
@@ -453,6 +458,10 @@ def set_default_models():
     """Set default models for quick and deep thinking."""
     config = load_provider_config()
     current_providers = config.get("selected_providers", ["openai"])
+    
+    # Ensure default_models dict exists
+    if "default_models" not in config:
+        config["default_models"] = {}
     
     console.print("[bold]Set Default Models[/bold]")
     console.print()

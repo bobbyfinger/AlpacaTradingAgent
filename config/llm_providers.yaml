@@ -1,306 +1,272 @@
-# LLM Providers Configuration
-# ==========================
-# This file controls which LLM providers are available and their settings.
-# 
-# Providers:
-# - openai: Default provider (required for fallback)
-# - chutes: Alternative provider for cost optimization (optional)
-
 providers:
-  # Default provider to use if not specified
-  default: "openai"
-  
-  # OpenAI Provider Configuration
+  default: openai
   openai:
     enabled: true
-    name: "OpenAI"
-    description: "OpenAI's GPT models"
-    api_key_env: "OPENAI_API_KEY"
-    base_url: "https://api.openai.com/v1"
-    
-    # Available models
+    name: OpenAI
+    description: OpenAI's GPT models
+    api_key_env: OPENAI_API_KEY
+    base_url: https://api.openai.com/v1
     models:
+      # gpt-5:
+      # name: GPT-5
+      # description: Latest GPT-5 flagship model (newest - Aug 2025)
+      # type: chat
+      # context_window: 128000
+      # max_tokens: 4096
+      # cost_input_per_million: 6.0
+      # cost_output_per_million: 18.0
+      # gpt-5-mini:
+      # name: GPT-5 Mini
+      # description: GPT-5 Mini - balanced reasoning and speed
+      # type: chat
+      # context_window: 128000
+      # max_tokens: 4096
+      # cost_input_per_million: 0.8
+      # cost_output_per_million: 3.2
+      # gpt-5-nano:
+      # name: GPT-5 Nano
+      # description: GPT-5 Nano - ultra-lightweight for edge deployment
+      # type: chat
+      # context_window: 128000
+      # max_tokens: 2048
+      # cost_input_per_million: 0.3
+      # cost_output_per_million: 1.2
       gpt-4o:
-        name: "GPT-4o"
-        description: "Latest GPT-4 optimized model"
-        type: "chat"
+        name: GPT-4o
+        description: GPT-4o - latest GPT-4 optimized model
+        type: chat
         context_window: 128000
         max_tokens: 4096
-        cost_input_per_million: 2.50
-        cost_output_per_million: 10.00
-      
+        cost_input_per_million: 2.5
+        cost_output_per_million: 10.0
       gpt-4o-mini:
-        name: "GPT-4o Mini"
-        description: "Fast and cost-effective GPT-4 variant"
-        type: "chat"
+        name: GPT-4o Mini
+        description: GPT-4o Mini - fast and cost-effective
+        type: chat
         context_window: 128000
         max_tokens: 16384
         cost_input_per_million: 0.15
-        cost_output_per_million: 0.60
-      
+        cost_output_per_million: 0.6
+      gpt-4.1-mini:
+        name: GPT-4.1 Mini
+        description: GPT-4.1 Mini - improved mini variant
+        type: chat
+        context_window: 128000
+        max_tokens: 4096
+        cost_input_per_million: 0.075
+        cost_output_per_million: 0.3
       gpt-3.5-turbo:
-        name: "GPT-3.5 Turbo"
-        description: "Fast and reliable model"
-        type: "chat"
+        name: GPT-3.5 Turbo
+        description: GPT-3.5 Turbo - legacy but reliable
+        type: chat
         context_window: 16384
         max_tokens: 4096
-        cost_input_per_million: 0.50
-        cost_output_per_million: 1.50
-      
+        cost_input_per_million: 0.5
+        cost_output_per_million: 1.5
       o3-mini:
-        name: "o3-mini"
-        description: "Reasoning model (fastest reasoning)"
-        type: "reasoning"
+        name: o3-mini
+        description: o3-mini - fast reasoning model
+        type: reasoning
         context_window: 128000
         max_tokens: 65536
-        cost_input_per_million: 1.10
-        cost_output_per_million: 4.40
-        supports_temperature: false  # Reasoning models don't support temperature
-  
-  # Chutes.ai Provider Configuration (Optional)
-  chutes:
-    enabled: false  # Set to true if CHUTES_API_KEY is available
-    name: "Chutes.ai"
-    description: "Cost-optimized alternative provider with diverse models"
-    api_key_env: "CHUTES_API_KEY"
-    base_url: "https://llm.chutes.ai"
-    
-    # Available models grouped by capability
-    models:
-      # Fast & Cheap Models
-      deepseek-ai/DeepSeek-V3.1-turbo:
-        name: "DeepSeek V3.1 Turbo"
-        description: "Fastest DeepSeek variant"
-        type: "chat"
+        cost_input_per_million: 1.1
+        cost_output_per_million: 4.4
+        supports_temperature: false
+      o1:
+        name: o1
+        description: o1 - advanced reasoning model
+        type: reasoning
         context_window: 128000
         max_tokens: 32768
-        cost_input_per_million: 1.00
-        cost_output_per_million: 3.00
-      
+        cost_input_per_million: 15.0
+        cost_output_per_million: 60.0
+        supports_temperature: false
+  chutes:
+    enabled: false
+    name: Chutes.ai
+    description: Cost-optimized alternative provider with diverse models
+    api_key_env: CHUTES_API_KEY
+    base_url: https://llm.chutes.ai
+    models:
+      deepseek-ai/DeepSeek-V3.1-turbo:
+        name: DeepSeek V3.1 Turbo
+        description: Fastest DeepSeek variant
+        type: chat
+        context_window: 128000
+        max_tokens: 32768
+        cost_input_per_million: 1.0
+        cost_output_per_million: 3.0
       Qwen/Qwen3-30B-A3B-Instruct-2507:
-        name: "Qwen 3 30B"
-        description: "Fast and capable Qwen model"
-        type: "chat"
+        name: Qwen 3 30B
+        description: Fast and capable Qwen model
+        type: chat
         context_window: 128000
         max_tokens: 8192
         cost_input_per_million: 0.06
         cost_output_per_million: 0.25
-      
       zai-org/GLM-4.5-Air:
-        name: "GLM-4.5 Air"
-        description: "Lightweight and fast GLM model"
-        type: "chat"
+        name: GLM-4.5 Air
+        description: Lightweight and fast GLM model
+        type: chat
         context_window: 128000
         max_tokens: 8192
         cost_input_per_million: 0.01
         cost_output_per_million: 0.01
-      
-      # Balanced Models
       deepseek-ai/DeepSeek-V3:
-        name: "DeepSeek V3"
-        description: "High-quality general purpose model"
-        type: "chat"
+        name: DeepSeek V3
+        description: High-quality general purpose model
+        type: chat
         context_window: 128000
         max_tokens: 32768
-        cost_input_per_million: 0.30
-        cost_output_per_million: 1.20
-      
+        cost_input_per_million: 0.3
+        cost_output_per_million: 1.2
       zai-org/GLM-4.6-FP8:
-        name: "GLM-4.6 FP8"
-        description: "Advanced GLM with extended context (200K)"
-        type: "reasoning"
+        name: GLM-4.6 FP8
+        description: Advanced GLM with extended context (200K)
+        type: reasoning
         context_window: 200000
         max_tokens: 32768
-        cost_input_per_million: 0.60
-        cost_output_per_million: 2.20
-      
-      # Reasoning Models
+        cost_input_per_million: 0.6
+        cost_output_per_million: 2.2
       deepseek-ai/DeepSeek-R1:
-        name: "DeepSeek R1"
-        description: "Reasoning model with step-by-step thinking"
-        type: "reasoning"
+        name: DeepSeek R1
+        description: Reasoning model with step-by-step thinking
+        type: reasoning
         context_window: 128000
         max_tokens: 32768
-        cost_input_per_million: 0.30
-        cost_output_per_million: 1.20
-      
+        cost_input_per_million: 0.3
+        cost_output_per_million: 1.2
       deepseek-ai/DeepSeek-R1-0528-Qwen3-8B:
-        name: "DeepSeek R1 Qwen 8B"
-        description: "Compact reasoning model (8B parameters)"
-        type: "reasoning"
+        name: DeepSeek R1 Qwen 8B
+        description: Compact reasoning model (8B parameters)
+        type: reasoning
         context_window: 128000
         max_tokens: 32768
         cost_input_per_million: 0.03
         cost_output_per_million: 0.11
-      
       Qwen/Qwen3-235B-A22B-Thinking-2507:
-        name: "Qwen 3 235B Thinking"
-        description: "Large reasoning model with tool calling"
-        type: "reasoning"
+        name: Qwen 3 235B Thinking
+        description: Large reasoning model with tool calling
+        type: reasoning
         context_window: 128000
         max_tokens: 32768
         cost_input_per_million: 0.11
-        cost_output_per_million: 0.60
-      
-      # Legacy/Compatibility Models
+        cost_output_per_million: 0.6
       llama-3.1-70b:
-        name: "Llama 3.1 70B"
-        description: "Open-source Llama model (70B parameters)"
-        type: "chat"
+        name: Llama 3.1 70B
+        description: Open-source Llama model (70B parameters)
+        type: chat
         context_window: 128000
         max_tokens: 8192
-        cost_input_per_million: 0.60
-        cost_output_per_million: 0.60
-      
-       llama-3.1-8b:
-         name: "Llama 3.1 8B"
-         description: "Open-source Llama model (8B parameters)"
-         type: "chat"
-         context_window: 128000
-         max_tokens: 8192
-         cost_input_per_million: 0.20
-         cost_output_per_million: 0.20
-
-# Embedding Models Configuration
-# ===============================
-# Used for semantic search, vector databases, and similarity matching
+        cost_input_per_million: 0.6
+        cost_output_per_million: 0.6
+      llama-3.1-8b:
+        name: Llama 3.1 8B
+        description: Open-source Llama model (8B parameters)
+        type: chat
+        context_window: 128000
+        max_tokens: 8192
+        cost_input_per_million: 0.2
+        cost_output_per_million: 0.2
+      meituan-longcat/LongCat-Flash-Chat-FP8:
+        name: LongCat Flash Chat FP8
+        description: Meituan LongCat Flash Chat FP8 - Ultra-fast responses
+        type: chat
+        context_window: 4096
+        max_tokens: 2048
+        cost_input_per_million: 0.05
+        cost_output_per_million: 0.15
 embeddings:
-  # Default embedding provider
-  default: "openai"
-  
-  # OpenAI Embedding Models
+  default: openai
   openai:
     enabled: true
-    name: "OpenAI Embeddings"
-    description: "High-quality embeddings from OpenAI"
-    api_key_env: "OPENAI_API_KEY"
-    
+    name: OpenAI Embeddings
+    description: High-quality embeddings from OpenAI
+    api_key_env: OPENAI_API_KEY
     models:
       text-embedding-3-large:
-        name: "Text Embedding 3 Large"
-        description: "Highest quality OpenAI embedding (3072 dimensions)"
+        name: Text Embedding 3 Large
+        description: Highest quality OpenAI embedding (3072 dimensions)
         dimension: 3072
         cost_per_million_tokens: 0.13
         quality_score: 5.0
-        use_case: "Production, high accuracy needed"
-      
+        use_case: Production, high accuracy needed
       text-embedding-3-small:
-        name: "Text Embedding 3 Small"
-        description: "Efficient OpenAI embedding (1536 dimensions)"
+        name: Text Embedding 3 Small
+        description: Efficient OpenAI embedding (1536 dimensions)
         dimension: 1536
         cost_per_million_tokens: 0.02
         quality_score: 4.8
-        use_case: "Production, cost-conscious"
-      
+        use_case: Production, cost-conscious
       text-embedding-ada-002:
-        name: "Text Embedding Ada 002"
-        description: "Legacy but reliable OpenAI embedding (1536 dimensions)"
+        name: Text Embedding Ada 002
+        description: Legacy but reliable OpenAI embedding (1536 dimensions)
         dimension: 1536
-        cost_per_million_tokens: 0.10
+        cost_per_million_tokens: 0.1
         quality_score: 4.0
-        use_case: "Backward compatibility (current default)"
-  
-  # Chutes.ai Embedding Models
+        use_case: Backward compatibility (current default)
   chutes:
-    enabled: false  # Set to true if CHUTES_API_KEY is available
-    name: "Chutes.ai Embeddings"
-    description: "Cost-optimized embeddings via Chutes.ai"
-    api_key_env: "CHUTES_API_KEY"
-    base_url: "https://llm.chutes.ai"
-    
+    enabled: false
+    name: Chutes.ai Embeddings
+    description: Cost-optimized embeddings via Chutes.ai
+    api_key_env: CHUTES_API_KEY
+    base_url: https://llm.chutes.ai
     models:
       e5-large-v2:
-        name: "E5 Large v2"
-        description: "High-quality multilingual embeddings (1024 dimensions)"
+        name: E5 Large v2
+        description: High-quality multilingual embeddings (1024 dimensions)
         dimension: 1024
         cost_per_million_tokens: 0.005
         quality_score: 4.2
-        use_case: "Cost optimization, multilingual support"
-        cost_vs_openai: "50x cheaper than ada-002, 26x cheaper than 3-small"
-        notes: "Recommended for financial analysis at scale"
-      
+        use_case: Cost optimization, multilingual support
+        cost_vs_openai: 50x cheaper than ada-002, 26x cheaper than 3-small
+        notes: Recommended for financial analysis at scale
       nomic-embed-text-v1:
-        name: "Nomic Embed Text v1"
-        description: "Fast general-purpose embeddings (768 dimensions)"
+        name: Nomic Embed Text v1
+        description: Fast general-purpose embeddings (768 dimensions)
         dimension: 768
         cost_per_million_tokens: 0.003
         quality_score: 4.0
-        use_case: "Cost optimization, lightweight"
-        cost_vs_openai: "33x cheaper than ada-002"
-        notes: "Good for real-time applications"
-      
+        use_case: Cost optimization, lightweight
+        cost_vs_openai: 33x cheaper than ada-002
+        notes: Good for real-time applications
       bge-base-en-v1.5:
-        name: "BGE Base English v1.5"
-        description: "English-optimized embeddings (768 dimensions)"
+        name: BGE Base English v1.5
+        description: English-optimized embeddings (768 dimensions)
         dimension: 768
         cost_per_million_tokens: 0.003
         quality_score: 4.0
-        use_case: "Cost optimization, English-only"
-        cost_vs_openai: "33x cheaper than ada-002"
-        notes: "Excellent for financial/trading domain"
-      
+        use_case: Cost optimization, English-only
+        cost_vs_openai: 33x cheaper than ada-002
+        notes: Excellent for financial/trading domain
       e5-small-v2:
-        name: "E5 Small v2"
-        description: "Lightweight embeddings (384 dimensions)"
+        name: E5 Small v2
+        description: Lightweight embeddings (384 dimensions)
         dimension: 384
         cost_per_million_tokens: 0.001
         quality_score: 3.5
-        use_case: "Extreme cost optimization"
-        cost_vs_openai: "100x cheaper than ada-002"
-        notes: "Suitable for high-volume, less critical applications"
-
-# Default embedding models for different scenarios
+        use_case: Extreme cost optimization
+        cost_vs_openai: 100x cheaper than ada-002
+        notes: Suitable for high-volume, less critical applications
 embedding_defaults:
-  # High accuracy, cost is secondary
-  high_quality: "text-embedding-3-large"
-  
-  # Balanced approach (recommended)
-  balanced: "text-embedding-3-small"
-  
-  # Current default (backward compatibility)
-  current: "text-embedding-ada-002"
-  
-  # Cost optimized with Chutes.ai
-  cost_optimized: "chutes:e5-large-v2"
-  
-  # Maximum cost savings
-  minimum_cost: "chutes:e5-small-v2"
-
-# Default models for different use cases
+  high_quality: text-embedding-3-large
+  balanced: text-embedding-3-small
+  current: text-embedding-ada-002
+  cost_optimized: chutes:e5-large-v2
+  minimum_cost: chutes:e5-small-v2
 defaults:
-  # For deep analysis and reasoning
-  deep_thinking: "gpt-4o"
-  deep_thinking_chutes: "deepseek-ai/DeepSeek-V3"
-  
-  # For quick responses
-  quick_response: "gpt-4o-mini"
-  quick_response_chutes: "deepseek-ai/DeepSeek-V3.1-turbo"
-
-# Feature flags
+  deep_thinking: gpt-4o
+  deep_thinking_chutes: deepseek-ai/DeepSeek-V3
+  quick_response: gpt-4o-mini
+  quick_response_chutes: deepseek-ai/DeepSeek-V3.1-turbo
 features:
-  # Enable cost tracking across all requests
   cost_tracking: true
-  
-  # Enable provider health checks
   health_checks: true
-  
-  # Enable automatic fallback if provider fails
   fallback_enabled: true
-  
-  # Fallback order: if primary provider fails, try these in order
   fallback_order:
-    - "openai"  # Always fallback to OpenAI as last resort
-
-# Logging configuration
+  - openai
 logging:
-  # Log provider selection decisions
   log_provider_selection: true
-  
-  # Log cost calculations
   log_costs: true
-  
-  # Log API errors
   log_errors: true
-  
-  # Log health checks
-  log_health_checks: false  # Can be noisy, disabled by default
+  log_health_checks: false

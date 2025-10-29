@@ -55,11 +55,12 @@ class Propagator:
                     "judge_decision": ""
                 }
             ),
-            "market_report": "",
-            "fundamentals_report": "",
-            "sentiment_report": "",
-            "news_report": "",
-        }
+             "market_report": "",
+             "fundamentals_report": "",
+             "sentiment_report": "",
+             "news_report": "",
+             "macro_report": "",
+         }
 
     def get_graph_args(self) -> Dict[str, Any]:
         """Get arguments for the graph invocation."""

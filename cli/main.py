@@ -683,7 +683,15 @@ def update_research_team_status(status):
         message_buffer.update_agent_status(agent, status)
 
 
-def run_analysis():
+def run_analysis(provider: Optional[str] = None, model: Optional[str] = None, show_provider_info: bool = False):
+    """
+    Run analysis with optional provider selection.
+    
+    Args:
+        provider: LLM provider ('openai' or 'chutes')
+        model: Model override for the provider
+        show_provider_info: Display provider information before running
+    """
     # First get all user selections
     selections = get_user_selections()
 
@@ -693,6 +701,20 @@ def run_analysis():
     config["max_risk_discuss_rounds"] = selections["research_depth"]
     config["quick_think_llm"] = selections["shallow_thinker"]
     config["deep_think_llm"] = selections["deep_thinker"]
+    
+    # Apply provider configuration if specified
+    if provider:
+        config["provider"] = provider
+    if model:
+        config["model"] = model
+    
+    # Show provider information if requested
+    if show_provider_info:
+        console.print("[bold cyan]Provider Information[/bold cyan]")
+        console.print(f"Provider: {provider or 'openai (default)'}")
+        if model:
+            console.print(f"Model: {model}")
+        console.print()
 
     # Initialize the graph
     graph = TradingAgentsGraph(
@@ -1000,8 +1022,13 @@ def run_analysis():
 
 
 @app.command()
-def analyze():
-    run_analysis()
+def analyze(
+    provider: Optional[str] = typer.Option(None, "--provider", "-p", help="LLM provider: 'openai' or 'chutes'"),
+    model: Optional[str] = typer.Option(None, "--model", "-m", help="Specific model override"),
+    show_info: bool = typer.Option(False, "--show-info", help="Display provider information before running"),
+):
+    """Run trading analysis with optional provider selection."""
+    run_analysis(provider=provider, model=model, show_provider_info=show_info)
 
 
 @app.command()

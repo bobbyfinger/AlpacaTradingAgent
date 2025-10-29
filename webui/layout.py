@@ -12,7 +12,7 @@ from webui.components.status_panel import create_status_panel
 from webui.components.chart_panel import create_chart_panel
 from webui.components.decision_panel import create_decision_panel
 from webui.components.reports_panel import create_reports_panel
-from webui.components.monitoring_panel import create_monitoring_panel
+# from webui.components.monitoring_panel import create_monitoring_panel
 from webui.components.alpaca_account import render_alpaca_account_section
 from webui.config.constants import COLORS, REFRESH_INTERVALS
 
@@ -85,7 +85,7 @@ def create_main_layout():
     chart_card = create_chart_panel()
     decision_card = create_decision_panel()
     reports_card = create_reports_panel()
-    monitoring_card = create_monitoring_panel()
+    # monitoring_card = create_monitoring_panel()  # Temporarily disabled - callback issue
     
     # Create Alpaca account card
     alpaca_account_card = dbc.Card(
@@ -170,7 +170,7 @@ def create_main_layout():
                 ], md=6)
             ]),
             reports_card,
-            monitoring_card,
+            # monitoring_card,  # Temporarily disabled - callback issue
             html.Div(className="mt-4"),
             create_footer(),
         ],

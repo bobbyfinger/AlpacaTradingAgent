@@ -18,28 +18,36 @@ def _create_llm_model_dropdown(dropdown_id: str, model_type: str):
         dbc.Select component with provider-aware model options
     """
     try:
-        from tradingagents.dataflows.llm_config import get_llm_config
+        import yaml
+        from pathlib import Path
         
-        llm_config = get_llm_config()
-        models_data = llm_config.get_all_available_models()
+        # Load config directly from YAML
+        config_path = Path(__file__).parent.parent.parent / "config" / "llm_providers.yaml"
         
         options = []
+        default_value = "gpt-5-nano" if model_type == "quick_think" else "gpt-5-mini"
         
-        # Add models from all providers
-        for provider_name, provider_models in models_data.items():
-            models = provider_models.get(model_type, [])
-            for model in models:
-                display_name = f"{provider_name.upper()} - {model}"
-                value = f"{provider_name}:{model}"
-                options.append({"label": display_name, "value": value})
+        if config_path.exists():
+            with open(config_path) as f:
+                config = yaml.safe_load(f)
+            
+            # Extract models from providers
+            if "providers" in config:
+                for prov_name, prov_config in config["providers"].items():
+                    if isinstance(prov_config, dict) and "models" in prov_config:
+                        models = prov_config["models"]
+                        if isinstance(models, dict):
+                            for model_name in models.keys():
+                                options.append(model_name)
         
-        # Get default value
-        default_value = llm_config.get_default_model(model_type)
+        # Ensure we have options
+        if not options:
+            options = ["gpt-5-nano", "gpt-5-mini", "gpt-4o-mini", "gpt-4o"]
         
         return dbc.Select(
             id=dropdown_id,
             options=options,
-            value=default_value,
+            value=default_value if default_value in options else options[0],
             className="mb-2"
         )
         
@@ -48,10 +56,8 @@ def _create_llm_model_dropdown(dropdown_id: str, model_type: str):
         print(f"Error creating LLM dropdown: {e}")
         return dbc.Select(
             id=dropdown_id,
-            options=[
-                {"label": "OpenAI - gpt-4o-mini", "value": "openai:gpt-4o-mini"},
-            ],
-            value="openai:gpt-4o-mini",
+            options=["gpt-5-nano", "gpt-5-mini", "gpt-4o", "gpt-4o-mini", "o3-mini"],
+            value="gpt-5-nano",
             className="mb-2"
         )
 

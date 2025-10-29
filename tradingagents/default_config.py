@@ -9,8 +9,8 @@ DEFAULT_CONFIG = {
         "dataflows/data_cache",
     ),
     # LLM settings
-    "deep_think_llm": "o3-mini",
-    "quick_think_llm": "gpt-4o-mini",
+    "deep_think_llm": "gpt-4o",  # Deep reasoning model (real OpenAI model)
+    "quick_think_llm": "gpt-4o-mini",  # Quick response model (real OpenAI model)
     # Debate and discussion settings
     "max_debate_rounds": 4,
     "max_risk_discuss_rounds": 3,
